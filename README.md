@@ -19,8 +19,12 @@ The owl in your menu bar has open eyes while Keep Awake is on, and closed eyes w
 ### Homebrew
 
 ```sh
-brew install --cask roirevach/tap/owl
+brew tap roirevach/tap
+brew trust roirevach/tap      # newer Homebrew versions ask you to trust a tap first
+brew install --cask owl
 ```
+
+The first time you open Owl, macOS blocks it. See step 4 below.
 
 ### Download
 
