@@ -188,15 +188,16 @@ static OSStatus OWLHotKeyHandler(EventHandlerCallRef next, EventRef event, void 
                                hotKeyID, GetApplicationEventTarget(), 0, &_hotKeyRefs[action]);
 }
 
-- (void)registerHotKeys
+- (OSStatus)registerHotKeys
 {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         EventTypeSpec spec = { .eventClass = kEventClassKeyboard, .eventKind = kEventHotKeyPressed };
         InstallApplicationEventHandler(&OWLHotKeyHandler, 1, &spec, NULL, NULL);
     });
-    [self registerAction:OWLHotKeyActionBlackOut];
-    [self registerAction:OWLHotKeyActionToggleAwake];
+    OSStatus blackOut = [self registerAction:OWLHotKeyActionBlackOut];
+    OSStatus awake = [self registerAction:OWLHotKeyActionToggleAwake];
+    return blackOut != noErr ? blackOut : awake;
 }
 
 - (BOOL)setShortcutForAction:(OWLHotKeyAction)action keyCode:(UInt32)keyCode modifiers:(UInt32)modifiers label:(NSString *)label

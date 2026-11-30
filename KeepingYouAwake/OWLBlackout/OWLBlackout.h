@@ -31,8 +31,8 @@ typedef NS_ENUM(UInt32, OWLHotKeyAction) {
 - (void)blackOut;
 - (void)restore;
 
-/// Registers both global shortcuts from user defaults.
-- (void)registerHotKeys;
+/// Registers both global shortcuts from user defaults. Returns noErr, or the first failure.
+- (OSStatus)registerHotKeys;
 /// Human-readable shortcut, e.g. "⌃⌥⌘B".
 - (NSString *)labelForAction:(OWLHotKeyAction)action;
 /// Returns NO and keeps the old shortcut when macOS refuses the new one.

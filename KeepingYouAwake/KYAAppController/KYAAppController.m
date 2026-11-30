@@ -130,12 +130,13 @@
             [strongSelf terminateTimer];
         }
     };
-    [owl registerHotKeys];
+    OSStatus hotKeyStatus = [owl registerHotKeys];
 
     // `--owl-selftest`: black out for ~3 s, log whether Owl took focus, restore, quit.
     if([NSProcessInfo.processInfo.arguments containsObject:@"--owl-selftest"])
     {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            printf("owl-selftest: hotkeys=%d awakeBefore=%d\n", (int)hotKeyStatus, [weakSelf.sleepWakeTimer isScheduled]);
             [owl blackOut];
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
                 printf("owl-selftest: blackedOut=%d screens=%lu active=%d keyWindow=%d awake=%d\n",
@@ -144,7 +145,7 @@
             });
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
                 [owl restore];
-                printf("owl-selftest: restored blackedOut=%d\n", owl.isBlackedOut);
+                printf("owl-selftest: restored blackedOut=%d awakeAfter=%d\n", owl.isBlackedOut, [weakSelf.sleepWakeTimer isScheduled]);
                 fflush(stdout);
                 exit(owl.isBlackedOut ? 1 : 0);
             });
