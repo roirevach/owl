@@ -11,6 +11,7 @@
 #import "KYAAppUpdater.h"
 #import "KYASettingsWindow.h"
 #import "KYAUpdateSettingsViewController.h"
+#import "OWLBlackout.h"
 
 @interface KYAAppDelegate ()
 @property (weak, nonatomic, nullable) KYASettingsWindow *settingsWindow;
@@ -58,9 +59,9 @@
     AutoVar settingsWindow = self.settingsWindow;
     if(settingsWindow == nil)
     {
-        NSArray<NSTabViewItem *> *additionalTabViewItems;
+        NSArray<NSTabViewItem *> *additionalTabViewItems = @[OWLShortcutsSettingsViewController.preferredTabViewItem];
 #if KYA_APP_UPDATER_ENABLED
-        additionalTabViewItems = @[KYAUpdateSettingsViewController.preferredTabViewItem];
+        additionalTabViewItems = [additionalTabViewItems arrayByAddingObject:KYAUpdateSettingsViewController.preferredTabViewItem];
 #endif
         settingsWindow = [[KYASettingsWindow alloc] initWithAdditionalTabViewItems:additionalTabViewItems];
         self.settingsWindow = settingsWindow;

@@ -13,6 +13,7 @@
 #import "KYABatteryCapacityThreshold.h"
 #import "KYAActivationDurationsMenuController.h"
 #import "KYAActivationUserNotification.h"
+#import "OWLBlackout.h"
 
 // Deprecated!
 #define KYA_MINUTES(m) (m * 60.0f)
@@ -30,6 +31,11 @@
 
 // Menu
 @property (nonatomic) NSMenu *menu;
+
+// Owl
+@property (nonatomic) NSMenuItem *owlBlackOutItem;
+@property (nonatomic) NSMenuItem *owlKeepAwakeItem;
+@property (nonatomic) BOOL owlBlackoutStartedTimer;
 @end
 
 @implementation KYAAppController
@@ -41,11 +47,13 @@
     self = [super init];
     if(self)
     {
+        [OWLBlackoutController registerDefaults]; // before the sleep wake timer reads "activate on launch"
         [self configureStatusItemController];
         [self configureSleepWakeTimer];
         [self configureEventHandler];
         [self configureUserNotificationCenter];
         [self configureMainMenu];
+        [self configureOwl];
 
         Auto center = NSNotificationCenter.defaultCenter;
         [center addObserver:self
@@ -85,6 +93,91 @@
     self.menuController = menuController;
     
     self.menu = KYACreateMainMenuWithActivationDurationsSubMenu(menuController.menu);
+}
+
+#pragma mark - Owl
+
+- (void)configureOwl
+{
+    Auto blackOut = [[NSMenuItem alloc] initWithTitle:@"Black Out Screens" action:@selector(owlBlackOut:) keyEquivalent:@""];
+    blackOut.target = self;
+    blackOut.image = [NSImage imageWithSystemSymbolName:@"display" accessibilityDescription:nil];
+    Auto keepAwake = [[NSMenuItem alloc] initWithTitle:@"Keep Awake" action:@selector(owlToggleAwake:) keyEquivalent:@""];
+    keepAwake.target = self;
+    self.owlBlackOutItem = blackOut;
+    self.owlKeepAwakeItem = keepAwake;
+    [self.menu insertItem:blackOut atIndex:0];
+    [self.menu insertItem:keepAwake atIndex:1];
+    [self.menu insertItem:NSMenuItem.separatorItem atIndex:2];
+
+    AutoWeak weakSelf = self;
+    Auto owl = OWLBlackoutController.sharedController;
+    owl.toggleAwake = ^{ [weakSelf owlToggleAwake:nil]; };
+    // Keep the Mac awake while the screens are black, then put things back as they were.
+    owl.willBlackOut = ^{
+        Auto strongSelf = weakSelf;
+        strongSelf.owlBlackoutStartedTimer = ![strongSelf.sleepWakeTimer isScheduled];
+        if(strongSelf.owlBlackoutStartedTimer)
+        {
+            [strongSelf activateTimerWithTimeInterval:KYASleepWakeTimeIntervalIndefinite];
+        }
+    };
+    owl.didRestore = ^{
+        Auto strongSelf = weakSelf;
+        if(strongSelf.owlBlackoutStartedTimer)
+        {
+            strongSelf.owlBlackoutStartedTimer = NO;
+            [strongSelf terminateTimer];
+        }
+    };
+    [owl registerHotKeys];
+
+    // `--owl-selftest`: black out for ~3 s, log whether Owl took focus, restore, quit.
+    if([NSProcessInfo.processInfo.arguments containsObject:@"--owl-selftest"])
+    {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            [owl blackOut];
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                printf("owl-selftest: blackedOut=%d screens=%lu active=%d keyWindow=%d awake=%d\n",
+                       owl.isBlackedOut, (unsigned long)NSScreen.screens.count, NSApp.isActive,
+                       NSApp.keyWindow != nil, [weakSelf.sleepWakeTimer isScheduled]);
+            });
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                [owl restore];
+                printf("owl-selftest: restored blackedOut=%d\n", owl.isBlackedOut);
+                fflush(stdout);
+                exit(owl.isBlackedOut ? 1 : 0);
+            });
+        });
+    }
+}
+
+- (void)owlBlackOut:(id)sender
+{
+    // Let the menu close before the windows go up.
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [OWLBlackoutController.sharedController blackOut];
+    });
+}
+
+- (void)owlToggleAwake:(id)sender
+{
+    if([self.sleepWakeTimer isScheduled])
+    {
+        [self terminateTimer];
+    }
+    else
+    {
+        [self activateTimer];
+    }
+}
+
+- (void)owlRefreshMenu
+{
+    Auto owl = OWLBlackoutController.sharedController;
+    self.owlBlackOutItem.title = [NSString stringWithFormat:@"Black Out Screens  %@", [owl labelForAction:OWLHotKeyActionBlackOut]];
+    self.owlKeepAwakeItem.title = [NSString stringWithFormat:@"Keep Awake  %@", [owl labelForAction:OWLHotKeyActionToggleAwake]];
+    self.owlKeepAwakeItem.state = [self.sleepWakeTimer isScheduled] ? NSControlStateValueOn : NSControlStateValueOff;
 }
 
 #pragma mark - Status Item Controller
@@ -344,8 +437,12 @@
     }];
     
     [eventHandler registerActionNamed:@"toggle" block:^(KYAEvent *event) {
-        Auto strongSelf = weakSelf;
-        [strongSelf statusItemControllerShouldPerformPrimaryAction:strongSelf.statusItemController];
+        // Owl: the primary action is blackout now, so toggle keep-awake directly.
+        [weakSelf owlToggleAwake:nil];
+    }];
+
+    [eventHandler registerActionNamed:@"blackout" block:^(KYAEvent *event) {
+        [weakSelf owlBlackOut:nil];
     }];
 }
 
@@ -421,6 +518,7 @@
 
 - (NSMenu *)menuForStatusItemController:(KYAStatusItemController *)controller
 {
+    [self owlRefreshMenu];
     return self.menu;
 }
 
@@ -428,14 +526,8 @@
 
 - (void)statusItemControllerShouldPerformPrimaryAction:(KYAStatusItemController *)controller
 {
-    if([self.sleepWakeTimer isScheduled])
-    {
-        [self terminateTimer];
-    }
-    else
-    {
-        [self activateTimer];
-    }
+    // Owl: a left-click blacks out the screens. Keep Awake lives in the right-click menu.
+    [self owlBlackOut:controller];
 }
 
 #pragma mark - KYAActivationDurationsMenuControllerDelegate

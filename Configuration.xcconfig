@@ -7,13 +7,14 @@
 //
 
 MACOSX_DEPLOYMENT_TARGET = 12.0
-PRODUCT_BUNDLE_IDENTIFIER = info.marcel-dierkes.KeepingYouAwake
+PRODUCT_BUNDLE_IDENTIFIER = io.github.roirevach.Owl
 
-MARKETING_VERSION = 1.6.9
-CURRENT_PROJECT_VERSION = 1060900
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1000000
 
 GENERATE_INFOPLIST_FILE = YES
 INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.utilities
 INFOPLIST_KEY_NSPrincipalClass = NSApplication
 INFOPLIST_KEY_NSMainNibFile = MainMenu
-INFOPLIST_KEY_NSHumanReadableCopyright = Copyright © 2014 – 2026 Marcel Dierkes. All rights reserved.
+INFOPLIST_KEY_CFBundleDisplayName = Owl
+INFOPLIST_KEY_NSHumanReadableCopyright = Owl © 2026 roirevach. Based on KeepingYouAwake © 2014 – 2026 Marcel Dierkes. MIT License.

@@ -1,45 +1,79 @@
-# KeepingYouAwake
+# Owl
 
-KeepingYouAwake is a small menu bar utility for macOS *(Version 10.13 and newer)* that can prevent your Mac from entering sleep mode for a predefined duration or as long as it is activated.
+**Go to sleep. Your Mac keeps working.**
 
-https://keepingyouawake.app/
+Owl is a small macOS menu bar app for people who leave their Mac running overnight (builds, downloads, AI agents) and want the screens dark while they sleep.
 
-## Installation
+- **Click the owl** and every screen goes black: the Mac's own display and every external monitor. The Mac stays awake.
+- **Move the mouse or press any key** and the screens come back.
+- **Keep Awake** stops your Mac from sleeping, for as long as you want or for a set time. It is on by default.
 
-**[Download the latest version here.](https://github.com/newmarcel/KeepingYouAwake/releases/latest)**
+The owl's eyes are open while Keep Awake is on, and closed while it is off.
 
-or install it via [cask](http://caskroom.github.io/): `brew install --cask keepingyouawake`.
+## Install
 
-<img src="./Extras/Screenshot@2x.jpg" width="500" />
+**Download:** get `Owl-x.y.z.zip` from [Releases](https://github.com/roirevach/owl/releases/latest), unzip, and move `Owl.app` to `/Applications`.
 
-## How does it work?
+**Homebrew:**
 
-The app is a small wrapper around Apple's `caffeinate` command line utility. All current versions of macOS ship with this tool by default. You can read the manual page [here](https://web.archive.org/web/20140604153141/https://developer.apple.com/library/mac/documentation/Darwin/Reference/ManPages/man8/caffeinate.8.html).
+```sh
+brew install --cask roirevach/tap/owl
+```
 
-### Does it work on a MacBook with a closed lid?
+Owl is not signed by Apple. The first time you open a downloaded copy, macOS blocks it. Open **System Settings › Privacy & Security** and click **Open Anyway**. Or run:
 
-No. Because of _(sensible)_ macOS limitations and out of thermal considerations, KeepingYouAwake will only prevent sleep on desktop Macs and portable Macs with an open lid.
+```sh
+xattr -dr com.apple.quarantine /Applications/Owl.app
+```
 
-## Is this dangerous?
+Requires macOS 12 or later.
 
-This utility will not harm your Mac because it is based on an official command line tool by Apple. **BUT** I cannot guarantee anything, so use this tool **AT YOUR OWN RISK**.
+## Use
 
-## Inspired by Caffeine
+| Action | What it does |
+|---|---|
+| Click the owl | Black out all screens |
+| Right-click (or ⌥/⌃-click) the owl | Menu: Keep Awake on/off, Keep Awake for a set time, Settings, Quit |
+| ⌃⌥⌘B | Black out all screens, from any app |
+| ⌃⌥⌘A | Keep Awake on/off, from any app |
 
-*KeepingYouAwake* is inspired by *[Caffeine](https://web.archive.org/web/20240625031548/https://www.lightheadsw.com/caffeine/)* from *Lighthead Software*. I used it for many years, but sadly it hasn't been updated in a while. Eventually in 2014 I decided to build a replacement for myself that was optimized for macOS Yosemite and used the [`caffeinate`](https://web.archive.org/web/20140604153141/https://developer.apple.com/library/mac/documentation/Darwin/Reference/ManPages/man8/caffeinate.8.html) command line tool under the hood.
+Change both shortcuts in **Settings › Shortcuts**.
 
-## Still using old macOS versions?
+While the screens are black, Owl keeps the Mac awake even if Keep Awake is off. Once the screens come back, Keep Awake returns to the state it was in.
 
-- [Version 1.6.8](https://github.com/newmarcel/KeepingYouAwake/releases/tag/1.6.8) is the last release that supports macOS Big Sur and older (11.0, 10.15, 10.14, 10.13)
-- [Version 1.6.2](https://github.com/newmarcel/KeepingYouAwake/releases/tag/1.6.2) is the last release that supports macOS Sierra (10.12)
-- [Version 1.5.2](https://github.com/newmarcel/KeepingYouAwake/releases/tag/1.5.2) is the last release that supports macOS Yosemite (10.10) and El Capitan (10.11)
+## Keep Awake settings
 
-## Contribution Guidelines
+Keep Awake is [KeepingYouAwake](https://github.com/newmarcel/KeepingYouAwake), so it has all of KeepingYouAwake's settings:
 
-If you plan to contribute to the project, I recommend taking a look at the [Contribution Guidelines](./CONTRIBUTING.md). These should cover common questions and will be updated over time.
+- Durations from 5 minutes to 5 hours, your own durations, and a default
+- Start at login, and activate on launch (on by default in Owl)
+- Turn off below a battery level, or when Low Power Mode is on
+- Allow the display to sleep while the Mac stays awake
+- Turn on when an external display connects
+- Turn off when you switch users, quit when the timer ends, and get a notification when it ends
 
-## License
+## Automation
 
-Everything in this project is licensed under the [MIT license](http://opensource.org/licenses/MIT). Provided image assets are also covered by this license.
+```sh
+open owl:///blackout              # black out all screens
+open owl:///activate              # Keep Awake on, for the default duration
+open owl:///activate?minutes=90   # Keep Awake on for 90 minutes (also seconds= / hours=)
+open owl:///deactivate            # Keep Awake off
+open owl:///toggle                # Keep Awake on/off
+```
 
-*Although it's not required please do not redistribute forked versions of the app with the same name and icon. Thanks!*
+## Build
+
+You need Xcode.
+
+```sh
+./build-owl.sh   # → dist/Owl.app and dist/Owl-<version>.zip
+```
+
+The Owl code lives in `KeepingYouAwake/OWLBlackout/`, plus a few hooks in `KYAAppController.m`. Everything else is KeepingYouAwake. The Xcode project keeps its original names so upstream fixes merge cleanly.
+
+## Credits
+
+Owl is a fork of [KeepingYouAwake](https://github.com/newmarcel/KeepingYouAwake) by Marcel Dierkes and its contributors, used under the MIT License. Owl uses its own name and icon, as KeepingYouAwake asks of forks. The original README is in [README-KeepingYouAwake.md](README-KeepingYouAwake.md).
+
+MIT License. See [LICENSE](LICENSE).

@@ -3,12 +3,6 @@
 <plist version="1.0">
 <dict>
 	<key>Move</key>
-	<array>
-		<array>
-			<string>${ApplicationSupport}/KeepingYouAwake</string>
-			<string>${Documents}</string>
-		</array>
-		<string>${Library}/Preferences/${BundleId}.plist</string>
-	</array>
+	<array/>
 </dict>
 </plist>
