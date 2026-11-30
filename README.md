@@ -1,79 +1,105 @@
-# Owl
+<p align="center">
+  <img src="Extras/owl-icon.png" width="128" alt="Owl icon">
+</p>
 
-**Go to sleep. Your Mac keeps working.**
+<h1 align="center">Owl</h1>
 
-Owl is a small macOS menu bar app for people who leave their Mac running overnight (builds, downloads, AI agents) and want the screens dark while they sleep.
+<p align="center"><b>Go to sleep. Your Mac keeps working.</b></p>
 
-- **Click the owl** and every screen goes black: the Mac's own display and every external monitor. The Mac stays awake.
+Owl is a small menu bar app for macOS. It turns every screen black and keeps your Mac awake, so your builds, downloads and AI agents keep running overnight in a dark room.
+
+- **One click** turns every screen black: the Mac's own display and all external monitors.
 - **Move the mouse or press any key** and the screens come back.
-- **Keep Awake** stops your Mac from sleeping, for as long as you want or for a set time. It is on by default.
+- **Keep Awake** stops the Mac from going to sleep. It is on when Owl starts.
 
-The owl's eyes are open while Keep Awake is on, and closed while it is off.
+The owl in your menu bar has open eyes while Keep Awake is on, and closed eyes while it is off.
 
 ## Install
 
-**Download:** get `Owl-x.y.z.zip` from [Releases](https://github.com/roirevach/owl/releases/latest), unzip, and move `Owl.app` to `/Applications`.
-
-**Homebrew:**
+### Homebrew
 
 ```sh
 brew install --cask roirevach/tap/owl
 ```
 
-Owl is not signed by Apple. The first time you open a downloaded copy, macOS blocks it. Open **System Settings › Privacy & Security** and click **Open Anyway**. Or run:
+### Download
+
+1. Download `Owl-x.y.z.zip` from the [latest release](https://github.com/roirevach/owl/releases/latest).
+2. Unzip it and move `Owl.app` to your `Applications` folder.
+3. Open Owl. macOS blocks it the first time, because Owl is not signed by Apple.
+4. Open **System Settings › Privacy & Security**, scroll down, and click **Open Anyway**.
+
+Instead of steps 3 and 4, you can run this once in Terminal:
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/Owl.app
 ```
 
-Requires macOS 12 or later.
+Owl needs macOS 12 (Monterey) or later.
 
-## Use
+## How to use it
 
-| Action | What it does |
+| To do this | Do this |
 |---|---|
-| Click the owl | Black out all screens |
-| Right-click (or ⌥/⌃-click) the owl | Menu: Keep Awake on/off, Keep Awake for a set time, Settings, Quit |
-| ⌃⌥⌘B | Black out all screens, from any app |
-| ⌃⌥⌘A | Keep Awake on/off, from any app |
+| Black out all screens | Click the owl, or press **⌃⌥⌘B** from any app |
+| Bring the screens back | Move the mouse or press any key |
+| Turn Keep Awake on or off | Press **⌃⌥⌘A**, or right-click the owl and choose **Keep Awake** |
+| Keep the Mac awake for a set time | Right-click the owl › **Activate for Duration** |
+| Change settings and shortcuts | Right-click the owl › **Settings…** |
 
-Change both shortcuts in **Settings › Shortcuts**.
+You can also open the menu with ⌥-click or ⌃-click on the owl.
 
-While the screens are black, Owl keeps the Mac awake even if Keep Awake is off. Once the screens come back, Keep Awake returns to the state it was in.
+**While the screens are black, the Mac never sleeps**, even if Keep Awake is off. When the screens come back, Keep Awake goes back to how it was.
 
-## Keep Awake settings
+## Settings
 
-Keep Awake is [KeepingYouAwake](https://github.com/newmarcel/KeepingYouAwake), so it has all of KeepingYouAwake's settings:
+| Tab | What you can set |
+|---|---|
+| **General** | Start Owl at login. Turn Keep Awake on when Owl starts (on by default). |
+| **Activation Duration** | The default duration for Keep Awake (5 minutes to 5 hours, or indefinitely). Add your own durations. |
+| **Battery** | Turn Keep Awake off below a battery level, or when Low Power Mode is on. |
+| **Advanced** | Let the screens sleep while the Mac stays awake. Turn Keep Awake on when an external display connects. Turn it off when you switch users. Quit Owl when a timer ends. |
+| **Shortcuts** | Change the black-out and Keep Awake shortcuts. |
 
-- Durations from 5 minutes to 5 hours, your own durations, and a default
-- Start at login, and activate on launch (on by default in Owl)
-- Turn off below a battery level, or when Low Power Mode is on
-- Allow the display to sleep while the Mac stays awake
-- Turn on when an external display connects
-- Turn off when you switch users, quit when the timer ends, and get a notification when it ends
+## Questions
 
-## Automation
+**Are my monitors off while the screens are black?**
+No. They show black, but they stay on. To let them really turn off, open **Settings › Advanced** and turn on **Allow the display to sleep**. Your monitors then sleep at their normal time, and the Mac stays awake.
+
+**Does Owl change my Mac's sleep settings?**
+No. Owl only holds the Mac awake while Keep Awake is on or the screens are black. Your settings in System Settings stay the same.
+
+**Does it work with the lid closed?**
+No. A MacBook with its lid closed goes to sleep, unless it runs in clamshell mode with an external display, power and a keyboard.
+
+**Can I use Owl from a script or an AI agent?**
+Yes. Use the `owl://` links:
 
 ```sh
-open owl:///blackout              # black out all screens
-open owl:///activate              # Keep Awake on, for the default duration
-open owl:///activate?minutes=90   # Keep Awake on for 90 minutes (also seconds= / hours=)
-open owl:///deactivate            # Keep Awake off
-open owl:///toggle                # Keep Awake on/off
+open "owl:///blackout"              # black out all screens
+open "owl:///activate"              # Keep Awake on, for the default duration
+open "owl:///activate?minutes=90"   # Keep Awake on for 90 minutes (also seconds= or hours=)
+open "owl:///deactivate"            # Keep Awake off
+open "owl:///toggle"                # Keep Awake on or off
 ```
 
-## Build
+**Can I run Owl and KeepingYouAwake at the same time?**
+Yes, they do not conflict. But Owl already does everything KeepingYouAwake does, so you only need one.
+
+## Build it yourself
 
 You need Xcode.
 
 ```sh
-./build-owl.sh   # → dist/Owl.app and dist/Owl-<version>.zip
+git clone https://github.com/roirevach/owl.git
+cd owl
+./build-owl.sh    # makes dist/Owl.app and dist/Owl-<version>.zip
 ```
 
-The Owl code lives in `KeepingYouAwake/OWLBlackout/`, plus a few hooks in `KYAAppController.m`. Everything else is KeepingYouAwake. The Xcode project keeps its original names so upstream fixes merge cleanly.
+Owl is a fork of KeepingYouAwake. Owl's own code is in [`KeepingYouAwake/OWLBlackout/`](KeepingYouAwake/OWLBlackout), and a few small hooks are in `KYAAppController.m`. The Xcode project keeps its original names, so fixes from KeepingYouAwake merge cleanly.
 
 ## Credits
 
-Owl is a fork of [KeepingYouAwake](https://github.com/newmarcel/KeepingYouAwake) by Marcel Dierkes and its contributors, used under the MIT License. Owl uses its own name and icon, as KeepingYouAwake asks of forks. The original README is in [README-KeepingYouAwake.md](README-KeepingYouAwake.md).
+Keep Awake is [KeepingYouAwake](https://github.com/newmarcel/KeepingYouAwake) by Marcel Dierkes, used under the MIT License. As KeepingYouAwake asks of forks, Owl has its own name and icon. The original README is in [README-KeepingYouAwake.md](README-KeepingYouAwake.md).
 
-MIT License. See [LICENSE](LICENSE).
+Owl is released under the [MIT License](LICENSE).
